@@ -212,11 +212,57 @@ export const DONATION_ORGANIZATIONS: DonationOrganization[] = [
 
 // ============ AI ÖNERİ MOCK ============
 export const AI_SUGGESTIONS: Record<string, string> = {
-  great: 'Bugün enerjin çok yüksek, elhamdülillah! Bu güzel enerjiyi çevrendekilerle paylaş — bir yakınını ara, hal hatır sor. Şükür anında cömertlik manevi derinliği artırır.',
-  good: 'Güzel bir gün geçiriyorsun. Bugün namazlarını biraz daha huşu ile kılmayı dene — her rekatta bir nefes al, O\'nun huzurunda olduğunu hatırla.',
-  okay: 'Fena değilsin ama tam da değilsin — bu çok normal. Bugün kendine 10 dakika ayır. Sessizce otur, bir çay yap ve şu ayeti düşün: "Her güçlükle beraber bir kolaylık vardır."',
-  difficult: 'Zor hissediyorsun — bu geçer. Bugün sadece bir şey yap: akşam namazından önce 5 dakika suskunlukta otur. Allah zorlukla beraber kolaylığı da vermiştir.',
-  struggling: 'Seni anlıyorum ve bu hislerin geçerli. Bugün sadece nefes al. Rabbine "Ya Rabbi, bana kolaylık ver" de. Büyük adımlar atmanı kimse beklemiyor — küçük bir dua bile yeter.',
+  great:
+    'Böyle canlı ve şükür dolu hissetmen çok kıymetli; bu hali fark etmen de güçlü bir farkındalık.\n\n' +
+    'Manevi dayanak: "Andolsun, eğer şükrederseniz elbette size nimetimi artırırım." (İbrahim 14:7). ' +
+    'Peygamberimiz de "İnsanların en hayırlısı insanlara faydalı olandır." buyurur (Taberani, el-Mucemu\'l-Evsat).\n\n' +
+    'Psikolojik destek: Bugün CBT tarzı "kanıt defteri" yapabilirsin; iyi giden 3 şeyi ve bunda kendi katkını yaz. Bu, olumlu duyguyu kalıcı hale getirir.\n\n' +
+    'Mini recete:\n' +
+    '- Simdi (1-2 dk): 4 derin nefes al, her nefeste "Elhamdulillah" de.\n' +
+    '- Bugun (10-15 dk): Birine tesekkur mesaji gonder veya kucuk bir iyilik yap.\n' +
+    '- Bu hafta: Her gun 1 satir "sukur gunlugu" tut.\n' +
+    'Kisa zikir: "Elhamdulillahi ala kulli hal."',
+  good:
+    'Dengeli ve iyi hissetmen cok degerli; bu hali korumak da en az ona ulasmak kadar onemli.\n\n' +
+    'Manevi dayanak: "Kalpler ancak Allah\'i anmakla huzur bulur." (Ra\'d 13:28). ' +
+    'Resulullah (sav): "Amellerin Allah\'a en sevimlisi, az da olsa devamli olanidir." (Buhari, Rikak 18; Muslim, Musafirin 216).\n\n' +
+    'Psikolojik destek: Duygu duzenleme icin "dur-nefes-ver" teknigini dene: 10 saniye dur, 4-6 nefes dongusu yap, sonra niyetinle devam et.\n\n' +
+    'Mini recete:\n' +
+    '- Simdi (1-2 dk): Omuzlarini gevset, 4 saniye al-6 saniye ver nefes uygula.\n' +
+    '- Bugun (10-15 dk): Bir namazi daha yavas ve farkindalikla kil; aceleyi azalt.\n' +
+    '- Bu hafta: Her gun ayni saatte 10 dakikalik sakinlik rutini olustur.\n' +
+    'Kisa dua: "Allah\'im, bana istikamet ve sebat ver."',
+  okay:
+    'Ne iyi ne kotu arasi hissetmek cok insani; bu durum bir gecis alani olabilir ve yalniz degilsin.\n\n' +
+    'Manevi dayanak: "Her zorlukla beraber mutlaka bir kolaylik vardir." (Insirah 94:5-6). ' +
+    'Resulullah (sav): "Muminin isi ne hayret vericidir; her hali onun icin hayirdir." (Muslim, Zuhd 64).\n\n' +
+    'Psikolojik destek: Grounding icin 5-4-3-2-1 teknigini uygula (5 sey gor, 4 sey hisset, 3 ses duy, 2 koku fark et, 1 tat fark et).\n\n' +
+    'Mini recete:\n' +
+    '- Simdi (1-2 dk): 5-4-3-2-1 grounding dongusunu bir kez yap.\n' +
+    '- Bugun (10-15 dk): Kisa bir yuruyus + sonrasinda 2 dakikalik sessiz tefekkur.\n' +
+    '- Bu hafta: Enerjini dusuren 1 aliskanligi azalt, destekleyen 1 aliskanligi ekle.\n' +
+    'Kisa zikir: "Hasbunallahu ve ni\'mel vekil."',
+  difficult:
+    'Zorlanman anlasilir; bu bir zayiflik degil, su an tasidigin yukun agir oldugunu gosteren bir isaret.\n\n' +
+    'Manevi dayanak: "Allah hicbir nefse gucunun yeteceginden fazlasini yuklemez." (Bakara 2:286). ' +
+    'Resulullah (sav): "Sabir, ilk sarsilma anindadir." (Buhari, Cenaiz 32; Muslim, Cenaiz 14).\n\n' +
+    'Psikolojik destek: CBT yeniden cerceveleme dene: "Yetisemiyorum" dusuncesini "Bugun elimden geleni kucuk adimlarla yapabilirim" seklinde yumusat.\n\n' +
+    'Mini recete:\n' +
+    '- Simdi (1-2 dk): Elini kalbine koy, 6 yavas nefes al ve "Bu an zor, ama gecici" de.\n' +
+    '- Bugun (10-15 dk): Tek bir gorev sec ve sadece ilk 5 dakikasini yap.\n' +
+    '- Bu hafta: Uykunu ve yemek saatini daha duzenli hale getirmek icin 1 kural belirle.\n' +
+    'Kisa dua: "Rabbi yessir ve la tuassir."',
+  struggling:
+    'Su an cok bunalmis hissetmen cok anlasilir; bu kadar zorlanirken bile destek araman gercek bir guc gostergesi.\n\n' +
+    'Manevi dayanak: "Rahmetim her seyi kusatmistir." (A\'raf 7:156). ' +
+    'Resulullah (sav): "Allah kullarina karsi cok sefkatlidir." (Buhari, Tevhid 19; Muslim, Tevbe 22, mana olarak).\n\n' +
+    'Psikolojik destek: Sinir sistemi sakinlestirme icin 4-6 nefes (4 sn al, 6 sn ver) dongusunu 8 kez yap. Sonra oz-sefkat cumlesi kur: "Su an zor ama yalniz degilim; adim adim gececek."\n\n' +
+    'Mini recete:\n' +
+    '- Simdi (1-2 dk): Nefes dongusunu uygula ve bir bardak su ic.\n' +
+    '- Bugun (10-15 dk): Guvendigin birine kisa bir mesaj at: "Bugun zor bir gun geciriyorum, konusabilir miyiz?"\n' +
+    '- Bu hafta: Her gun ayni saatte 10 dk destek rutini (nefes + dua + kisa yuruyus) olustur.\n' +
+    'Kisa dua: "Hasbiyallahu la ilaha illa Hu, aleyhi tevekkeltu."\n\n' +
+    'Eger kendine zarar verme dusuncen olursa, lutfen bekleme: bulundugun yerde acil yardim hatti/112 ve bir ruh sagligi uzmani ile hemen iletisime gec. Yalniz degilsin.',
 };
 
 // ============ ROZETLER ============

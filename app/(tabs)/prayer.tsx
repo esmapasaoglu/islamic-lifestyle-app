@@ -13,7 +13,7 @@ import { Colors } from '@/constants/Colors';
 import { Spacing, FontSizes, BorderRadius, Shadows } from '@/constants/theme';
 import Card from '@/components/ui/Card';
 import ProgressBar from '@/components/ui/ProgressBar';
-import { useUserStore } from '@/store';
+import { useUserStore } from '@/store/user-store';
 import {
   fetchPrayerTimes,
   getPrayerIcon,

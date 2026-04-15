@@ -9,15 +9,12 @@ import { useUserStore } from '../../store/user-store';
 import { useTasks } from '@/hooks/useTasks';
 import { Ionicons } from '@expo/vector-icons';
 
-import { getDailyItem } from '@/lib/daily-content';
-import { DAILY_TASKS } from '@/constants/tasks';
-
 export default function DailyTaskCard() {
   const { tasks, completedToday, totalToday } = useTasksStore();
   const { streak } = useUserStore();
   const { completeTask } = useTasks();
 
-  const dailySunnahTask = getDailyItem(DAILY_TASKS);
+  const dailySunnahTask = tasks[0];
   
   // Show 2 other random tasks
   const otherTasks = tasks.slice(0, 2);
@@ -52,17 +49,19 @@ export default function DailyTaskCard() {
         <View style={styles.featureHeader}>
           <Text style={styles.featureTag}>Günün Sünneti</Text>
         </View>
-        <TouchableOpacity 
-          style={styles.featureCard}
-          onPress={() => completeTask(dailySunnahTask.id, dailySunnahTask.category as any)}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.featureTitle}>{dailySunnahTask.title}</Text>
-          <View style={styles.taskMeta}>
-            <Badge label={dailySunnahTask.category} category={dailySunnahTask.category as any} />
-            <Text style={styles.evidenceLabel}>Kaynak: {dailySunnahTask.evidence}</Text>
-          </View>
-        </TouchableOpacity>
+        {dailySunnahTask && (
+          <TouchableOpacity
+            style={styles.featureCard}
+            onPress={() => completeTask(dailySunnahTask.id, dailySunnahTask.category as any)}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.featureTitle}>{dailySunnahTask.title}</Text>
+            <View style={styles.taskMeta}>
+              <Badge label={dailySunnahTask.category} category={dailySunnahTask.category as any} />
+              <Text style={styles.evidenceLabel}>Kaynak: {dailySunnahTask.evidence}</Text>
+            </View>
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={styles.divider} />

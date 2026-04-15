@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { Spacing, FontSizes, BorderRadius, Shadows } from '@/constants/theme';
-import { useUserStore, useAuthStore } from '@/store';
+import { useUserStore } from '@/store/user-store';
 import { Store, storage } from '@/lib/storage';
 import { useRouter } from 'expo-router';
 import * as Application from 'expo-application';

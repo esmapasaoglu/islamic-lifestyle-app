@@ -1,7 +1,8 @@
 // Sufi App — useTasks Hook (MMKV tabanlı)
 // Görev tamamlama mantığı — Store'a kaydeder, streak günceller.
 
-import { useTasksStore, useUserStore } from '@/store';
+import { useTasksStore } from '@/store/tasks-store';
+import { useUserStore } from '@/store/user-store';
 import { Store } from '@/lib/storage';
 import { updateStreak } from '@/lib/streak-calculator';
 import { getUserStats } from '@/lib/user-stats';
@@ -13,11 +14,14 @@ import { getUserStats } from '@/lib/user-stats';
 // import { STORAGE_KEYS } from '@/lib/auth';
 
 export function useTasks() {
-  const { toggleTask } = useTasksStore();
+  const { toggleTask, syncWeeklyCounter } = useTasksStore();
 
   const completeTask = (taskId: string, category: string) => {
     // 1. Optimistic toggle in UI
-    toggleTask(taskId);
+    const isNowCompleted = toggleTask(taskId);
+    if (!isNowCompleted) {
+      return;
+    }
 
     const today = new Date().toISOString().split('T')[0];
     
@@ -28,6 +32,8 @@ export function useTasks() {
       date: today,
       completedAt: new Date().toISOString(),
     });
+    Store.incrementWeeklyCounter();
+    syncWeeklyCounter();
 
     // 3. Streak'i güncelle
     const newStreak = updateStreak();

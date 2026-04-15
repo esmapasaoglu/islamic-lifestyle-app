@@ -4,6 +4,7 @@ import { storage } from '@/lib/storage';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, Amiri_400Regular, Amiri_700Bold } from '@expo-google-fonts/amiri';
 import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
+import { useTasksStore } from '@/store/tasks-store';
 
 // Splash screen'in otomatik kapanmasını önle
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -14,6 +15,7 @@ export default function RootLayout() {
   const router = useRouter();
   const rootNavigationState = useRootNavigationState();
   const [isNavigationReady, setIsNavigationReady] = useState(false);
+  const { resetDailyIfNeeded, syncWeeklyCounter } = useTasksStore();
 
   // Fontları yükle
   const [fontsLoaded] = useFonts({
@@ -35,6 +37,10 @@ export default function RootLayout() {
     // Navigasyon hazır değilse veya fontlar yüklenmediyse yönlendirme yapma
     if (!isNavigationReady || !fontsLoaded) return;
 
+    // Gün değişimi ve haftalık sayaç penceresi kontrolü
+    resetDailyIfNeeded();
+    syncWeeklyCounter();
+
     const onboardingDone = storage.getBoolean('onboarding_done') ?? false;
 
     // Yönlendirme mantığı
@@ -46,7 +52,7 @@ export default function RootLayout() {
 
     // Yönlendirme tetiklendikten sonra Splash'i kapat
     SplashScreen.hideAsync().catch(() => {});
-  }, [isNavigationReady, fontsLoaded]);
+  }, [isNavigationReady, fontsLoaded, resetDailyIfNeeded, syncWeeklyCounter]);
 
   // Eğer navigasyon veya fontlar hazır değilse hiçbir şey render etme (Splash devam eder)
   if (!isNavigationReady || !fontsLoaded) {
@@ -80,6 +86,14 @@ export default function RootLayout() {
           headerShown: true,
           headerTitle: 'Dua Arşivi'
         }} 
+      />
+      <Stack.Screen
+        name="(modals)/quran"
+        options={{
+          presentation: 'modal',
+          headerShown: true,
+          headerTitle: "Kur'an-ı Kerim Modülü",
+        }}
       />
     </Stack>
   );

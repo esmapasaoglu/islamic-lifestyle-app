@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -18,9 +18,9 @@ import { useRouter } from 'expo-router';
 
 // Strict Direct Store Imports
 import { useAuthStore } from '../../store/authStore';
-import { useUserStore } from '../../store/user-store';
-import { useMoodStore, getAISuggestion } from '../../store/mood-store';
+import { useMoodStore } from '../../store/mood-store';
 import { getTurkishDate, getHijriDate } from '../../lib/date-helpers';
+import { generateMoodGuidance } from '../../lib/mood-guidance';
 import HatArtBackground from '../../components/ui/HatArtBackground';
 import { Colors } from '../../constants/Colors';
 import { Spacing, FontSizes, BorderRadius, Shadows } from '../../constants/theme';
@@ -47,18 +47,47 @@ const QUICK_ACTIONS = [
     route: '/(modals)/duas' 
   },
   { 
-    icon: 'heart-outline' as const, 
-    label: 'Bağış\nYap', 
-    color: Colors.dustyRose,
-    route: '/(tabs)/donate' 
+    icon: 'library-outline' as const,
+    label: "Kur'an\nModülü",
+    color: Colors.softTeal,
+    route: '/(modals)/quran'
   },
 ];
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { currentMood } = useMoodStore();
+  const { currentMood, moodNote, guidanceRequestVersion } = useMoodStore();
   const { isGuest } = useAuthStore();
-  const aiSuggestion = getAISuggestion(currentMood);
+  const [aiSuggestion, setAiSuggestion] = useState('');
+  const [isLoadingSuggestion, setIsLoadingSuggestion] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadSuggestion() {
+      if (!currentMood) {
+        setAiSuggestion('');
+        return;
+      }
+
+      setIsLoadingSuggestion(true);
+      const suggestion = await generateMoodGuidance({
+        mood: currentMood,
+        moodNote,
+      });
+
+      if (isMounted) {
+        setAiSuggestion(suggestion);
+        setIsLoadingSuggestion(false);
+      }
+    }
+
+    loadSuggestion();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [currentMood, guidanceRequestVersion]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -114,7 +143,9 @@ export default function HomeScreen() {
               <Text style={styles.aiIcon}>🤲</Text>
               <Text style={styles.aiTitle}>Bugün İçin Bir Öneri</Text>
             </View>
-            <Text style={styles.aiText}>{aiSuggestion}</Text>
+            <Text style={styles.aiText}>
+              {isLoadingSuggestion ? 'Sana uygun rehberlik hazırlanıyor...' : aiSuggestion}
+            </Text>
           </Card>
         )}
 

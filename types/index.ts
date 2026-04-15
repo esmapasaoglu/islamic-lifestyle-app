@@ -57,6 +57,25 @@ export interface DailyContent {
   mood: string[];
 }
 
+// ============ DUA ARŞİVİ ============
+export type DuaCategory =
+  | 'cevsenul-kebir'
+  | 'peygamber-dualari'
+  | 'esma-zikirleri'
+  | 'zor-zaman-dualari';
+
+export interface DuaEntry {
+  id: string;
+  title: string;
+  category: DuaCategory;
+  arabicText: string;
+  transcription: string;
+  deepMeaning: string;
+  source: string;
+  useCases: string[];
+  keywords: string[];
+}
+
 // ============ GÖREVLER ============
 export type TaskCategory =
   | 'namaz'

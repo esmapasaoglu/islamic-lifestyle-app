@@ -12,12 +12,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, CategoryColors } from '@/constants/Colors';
 import { Spacing, FontSizes, BorderRadius, Shadows } from '@/constants/theme';
 import Card from '@/components/ui/Card';
+import Badge from '@/components/ui/Badge';
 import { useTasksStore } from '../../store/tasks-store';
 import { useUserStore } from '../../store/user-store';
 import { useTasks } from '@/hooks/useTasks';
 import { TaskCategory } from '@/types';
-import { getDailyItem } from '@/lib/daily-content';
-import { DAILY_TASKS } from '@/constants/tasks';
 
 const CATEGORIES: { key: TaskCategory | 'all'; label: string; icon: string }[] = [
   { key: 'all', label: 'Tümü', icon: '🌟' },
@@ -44,7 +43,7 @@ export default function TasksScreen() {
   const [selectedCategory, setSelectedCategory] = useState<TaskCategory | 'all'>('all');
   const [expandedTask, setExpandedTask] = useState<string | null>(null);
 
-  const dailySunnahTask = getDailyItem(DAILY_TASKS);
+  const dailySunnahTask = tasks[0];
 
   const filteredTasks =
     selectedCategory === 'all'
@@ -86,6 +85,7 @@ export default function TasksScreen() {
         </View>
 
         {/* ===== GÜNÜN SÜNNETİ FEATURE ===== */}
+        {dailySunnahTask && (
         <Card style={styles.dailyFeatureCard} variant="elevated">
           <View style={styles.featureLabelContainer}>
             <Text style={styles.featureLabel}>GÜNÜN SÜNNETİ</Text>
@@ -106,6 +106,7 @@ export default function TasksScreen() {
             </View>
           </TouchableOpacity>
         </Card>
+        )}
 
         {/* ===== CATEGORY FILTER ===== */}
         <ScrollView

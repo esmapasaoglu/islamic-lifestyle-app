@@ -1,16 +1,31 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Share, Alert } from 'react-native';
 import Card from '@/components/ui/Card';
 import { Colors } from '@/constants/Colors';
 import { Spacing, FontSizes, Shadows } from '@/constants/theme';
-import { getDailyItem } from '@/lib/daily-content';
-import { AYAHS } from '@/constants/ayahs';
 import { Ionicons } from '@expo/vector-icons';
+import { getDailyFocus } from '@/lib/daily-focus';
 
 export default function DailyContent() {
-  const dailyAyah = getDailyItem(AYAHS);
+  const dailyFocus = getDailyFocus();
 
-  const typeLabel = 'Günün Ayeti';
+  const typeLabel = 'Günün Odak Noktası';
+
+  const handleShare = async () => {
+    const shareText =
+      `${typeLabel}\n` +
+      `Tema: ${dailyFocus.theme}\n\n` +
+      `${dailyFocus.ayahArabic}\n\n` +
+      `${dailyFocus.ayahTurkish}\n` +
+      `${dailyFocus.source}\n\n` +
+      `Kısa Tefsir: ${dailyFocus.shortTafsir}`;
+
+    try {
+      await Share.share({ message: shareText });
+    } catch {
+      Alert.alert('Paylaşım Hatası', 'İçerik paylaşılırken bir sorun oluştu.');
+    }
+  };
 
   return (
     <Card style={styles.card} variant="elevated">
@@ -25,10 +40,13 @@ export default function DailyContent() {
         </View>
       </View>
 
+      {/* Theme */}
+      <Text style={styles.themeText}>Tema: {dailyFocus.theme}</Text>
+
       {/* Arabic Text */}
-      {dailyAyah.arabic && (
+      {dailyFocus.ayahArabic && (
         <View style={styles.arabicContainer}>
-          <Text style={[styles.arabicText, { fontFamily: 'Amiri' }]}>{dailyAyah.arabic}</Text>
+          <Text style={[styles.arabicText, { fontFamily: 'Amiri' }]}>{dailyFocus.ayahArabic}</Text>
         </View>
       )}
 
@@ -36,17 +54,23 @@ export default function DailyContent() {
       <View style={styles.divider} />
 
       {/* Turkish Text */}
-      <Text style={styles.turkishText}>{dailyAyah.turkish}</Text>
+      <Text style={styles.turkishText}>{dailyFocus.ayahTurkish}</Text>
 
       {/* Source */}
-      <Text style={styles.source}>{dailyAyah.source}</Text>
+      <Text style={styles.source}>{dailyFocus.source}</Text>
+
+      {/* Short Tafsir */}
+      <View style={styles.tafsirContainer}>
+        <Text style={styles.tafsirTitle}>Kısa Tefsir</Text>
+        <Text style={styles.tafsirText}>{dailyFocus.shortTafsir}</Text>
+      </View>
 
       {/* Action buttons */}
       <View style={styles.actions}>
-        <View style={styles.actionButton}>
+        <TouchableOpacity style={styles.actionButton} activeOpacity={0.75} onPress={handleShare}>
           <Ionicons name="share-outline" size={18} color={Colors.textSecondary} />
           <Text style={styles.actionText}>Paylaş</Text>
-        </View>
+        </TouchableOpacity>
         <View style={styles.actionButton}>
           <Ionicons name="bookmark-outline" size={18} color={Colors.textSecondary} />
           <Text style={styles.actionText}>Kaydet</Text>
@@ -91,6 +115,12 @@ const styles = StyleSheet.create({
     color: Colors.sageGreen,
     fontWeight: '500',
   },
+  themeText: {
+    fontSize: FontSizes.sm,
+    color: Colors.textSecondary,
+    fontWeight: '600',
+    marginBottom: Spacing.sm,
+  },
   arabicContainer: {
     backgroundColor: Colors.cream,
     borderRadius: 12,
@@ -122,6 +152,24 @@ const styles = StyleSheet.create({
     color: Colors.textTertiary,
     fontStyle: 'italic',
     marginBottom: Spacing.base,
+  },
+  tafsirContainer: {
+    backgroundColor: Colors.cream,
+    borderRadius: 10,
+    padding: Spacing.md,
+    marginBottom: Spacing.base,
+  },
+  tafsirTitle: {
+    fontSize: FontSizes.xs,
+    color: Colors.textSecondary,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  tafsirText: {
+    fontSize: FontSizes.sm,
+    color: Colors.textPrimary,
+    lineHeight: 20,
   },
   actions: {
     flexDirection: 'row',

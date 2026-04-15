@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
 import Card from '@/components/ui/Card';
 import { Colors, MoodEmojis, MoodLabels, MoodColors } from '@/constants/Colors';
 import { Spacing, FontSizes, BorderRadius } from '@/constants/theme';
@@ -9,7 +9,8 @@ import { useMoodStore } from '../../store/mood-store';
 const MOODS: MoodType[] = ['great', 'good', 'okay', 'difficult', 'struggling'];
 
 export default function MoodCheckIn() {
-  const { currentMood, isMoodCheckedIn, setMood } = useMoodStore();
+  const { currentMood, moodNote, isMoodCheckedIn, setMood, setMoodNote, requestGuidance } =
+    useMoodStore();
 
   if (isMoodCheckedIn && currentMood) {
     return (
@@ -21,6 +22,19 @@ export default function MoodCheckIn() {
             <Text style={styles.checkedSubtitle}>Bugün sana özel içerikler hazırladım ✨</Text>
           </View>
         </View>
+        <TextInput
+          style={styles.noteInput}
+          value={moodNote}
+          onChangeText={setMoodNote}
+          placeholder="Istersen duygunu bir cumle ile not et..."
+          placeholderTextColor={Colors.textTertiary}
+          multiline
+          numberOfLines={3}
+          textAlignVertical="top"
+        />
+        <TouchableOpacity style={styles.sendButton} onPress={requestGuidance} activeOpacity={0.8}>
+          <Text style={styles.sendButtonText}>Notu Gonder ve Oneriyi Yenile</Text>
+        </TouchableOpacity>
       </Card>
     );
   }
@@ -48,6 +62,23 @@ export default function MoodCheckIn() {
           </TouchableOpacity>
         ))}
       </View>
+      {currentMood && (
+        <View>
+          <TextInput
+            style={styles.noteInput}
+            value={moodNote}
+            onChangeText={setMoodNote}
+            placeholder="Istersen bugun nasil hissettigini kisaca yaz..."
+            placeholderTextColor={Colors.textTertiary}
+            multiline
+            numberOfLines={3}
+            textAlignVertical="top"
+          />
+          <TouchableOpacity style={styles.sendButton} onPress={requestGuidance} activeOpacity={0.8}>
+            <Text style={styles.sendButtonText}>Notu Gonder ve Oneriyi Yenile</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </Card>
   );
 }
@@ -92,6 +123,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '500',
   },
+  noteInput: {
+    marginTop: Spacing.base,
+    borderWidth: 1,
+    borderColor: Colors.softBeige,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    minHeight: 80,
+    fontSize: FontSizes.sm,
+    color: Colors.textPrimary,
+    backgroundColor: Colors.warmWhite,
+  },
   checkedInRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -112,5 +154,18 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.sm,
     color: Colors.textSecondary,
     marginTop: 2,
+  },
+  sendButton: {
+    marginTop: Spacing.sm,
+    alignSelf: 'flex-start',
+    backgroundColor: Colors.inkBlack,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.md,
+  },
+  sendButtonText: {
+    color: Colors.textInverse,
+    fontSize: FontSizes.xs,
+    fontWeight: '700',
   },
 });

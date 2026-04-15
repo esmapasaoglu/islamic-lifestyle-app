@@ -23,6 +23,10 @@ interface StorageEngine {
   clearAll(): void;
 }
 
+function hasLocalStorage(): boolean {
+  return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+}
+
 function createStorage(): StorageEngine {
   if (Platform.OS !== 'web') {
     // Native — gerçek MMKV
@@ -38,13 +42,13 @@ function createStorage(): StorageEngine {
   // Web fallback — localStorage ile MMKV API'si
   return {
     getString(key: string): string | undefined {
-      if (typeof window === 'undefined') return undefined;
-      const v = localStorage.getItem(`sufi:${key}`);
+      if (!hasLocalStorage()) return undefined;
+      const v = window.localStorage.getItem(`sufi:${key}`);
       return v !== null ? v : undefined;
     },
     set(key: string, value: string | number | boolean): void {
-      if (typeof window === 'undefined') return;
-      localStorage.setItem(`sufi:${key}`, String(value));
+      if (!hasLocalStorage()) return;
+      window.localStorage.setItem(`sufi:${key}`, String(value));
     },
     getNumber(key: string): number | undefined {
       const v = this.getString(key);
@@ -57,18 +61,18 @@ function createStorage(): StorageEngine {
       return undefined;
     },
     delete(key: string): void {
-      if (typeof window === 'undefined') return;
-      localStorage.removeItem(`sufi:${key}`);
+      if (!hasLocalStorage()) return;
+      window.localStorage.removeItem(`sufi:${key}`);
     },
     getAllKeys(): string[] {
-      if (typeof window === 'undefined') return [];
-      return Object.keys(localStorage)
+      if (!hasLocalStorage()) return [];
+      return Object.keys(window.localStorage)
         .filter(k => k.startsWith('sufi:'))
         .map(k => k.replace('sufi:', ''));
     },
     clearAll(): void {
-      if (typeof window === 'undefined') return;
-      this.getAllKeys().forEach(k => localStorage.removeItem(`sufi:${k}`));
+      if (!hasLocalStorage()) return;
+      this.getAllKeys().forEach(k => window.localStorage.removeItem(`sufi:${k}`));
     },
   };
 }
@@ -132,11 +136,27 @@ export const Store = {
   getStreak: (): number => storage.getNumber('streak') ?? 0,
   setStreak: (value: number) => storage.set('streak', value),
 
+  // --- Haftalık sayaç (tamamlanan görev adedi) ---
+  getWeeklyCounter: (): number => storage.getNumber('weekly_counter') ?? 0,
+  setWeeklyCounter: (value: number) => storage.set('weekly_counter', value),
+  incrementWeeklyCounter: () => {
+    const current = Store.getWeeklyCounter();
+    const next = current + 1;
+    Store.setWeeklyCounter(next);
+    return next;
+  },
+  getWeeklyCounterWeekId: (): string => storage.getString('weekly_counter_week_id') ?? '',
+  setWeeklyCounterWeekId: (weekId: string) => storage.set('weekly_counter_week_id', weekId),
+
   // --- Son aktif gün ---
   getLastActiveDate: (): string =>
     storage.getString('last_active_date') ?? '',
   setLastActiveDate: (date: string) =>
     storage.set('last_active_date', date),
+
+  // --- Görev reset günü ---
+  getTaskResetDate: (): string => storage.getString('task_reset_date') ?? '',
+  setTaskResetDate: (date: string) => storage.set('task_reset_date', date),
 
   // --- Onboarding tamamlandı mı ---
   isOnboardingDone: (): boolean =>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,95 +6,29 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
+  TextInput,
 } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { Spacing, FontSizes, BorderRadius, Shadows } from '@/constants/theme';
-
-const DUAS = [
-  {
-    id: '1',
-    title: 'Sabah Duası',
-    arabic: 'اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا',
-    turkish: 'Allah\'ım! Seninle sabahladık, seninle akşamladık...',
-    source: 'Ebu Davud',
-    category: 'gunluk',
-  },
-  {
-    id: '2',
-    title: 'Akşam Duası',
-    arabic: 'اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا',
-    turkish: 'Allah\'ım! Seninle akşamladık, seninle sabahladık...',
-    source: 'Ebu Davud',
-    category: 'gunluk',
-  },
-  {
-    id: '3',
-    title: 'Yemek Duası',
-    arabic: 'بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ',
-    turkish: 'Allah\'ın adıyla ve Allah\'ın berekatiyle.',
-    source: 'İbn Mace',
-    category: 'yemek',
-  },
-  {
-    id: '4',
-    title: 'Uyku Duası',
-    arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
-    turkish: 'Allah\'ım! Senin adınla ölür ve dirilirim.',
-    source: 'Buhari',
-    category: 'uyku',
-  },
-  {
-    id: '5',
-    title: 'Evden Çıkış Duası',
-    arabic: 'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ',
-    turkish: 'Allah\'ın adıyla, Allah\'a tevekkül ettim.',
-    source: 'Ebu Davud',
-    category: 'gunluk',
-  },
-  {
-    id: '6',
-    title: 'Tuvalet Girişi',
-    arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
-    turkish: 'Allah\'ım! Erkek ve dişi şeytanlardan sana sığınırım.',
-    source: 'Buhari',
-    category: 'gunluk',
-  },
-  {
-    id: '7',
-    title: 'Sıkıntı Anı Duası',
-    arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
-    turkish: 'Allah bize yeter, O ne güzel vekildir.',
-    source: 'Al-i İmran 173',
-    category: 'genel',
-  },
-  {
-    id: '8',
-    title: 'Şifa Duası',
-    arabic: 'اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَاسَ',
-    turkish: 'Ey insanların Rabbi! Hastalığı gider, şifa ver.',
-    source: 'Buhari',
-    category: 'genel',
-  },
-];
-
-const CATEGORIES = [
-  { id: 'hepsi', label: 'Hepsi' },
-  { id: 'gunluk', label: 'Günlük' },
-  { id: 'yemek', label: 'Yemek' },
-  { id: 'uyku', label: 'Uyku' },
-  { id: 'genel', label: 'Genel' },
-];
+import { DUA_ARCHIVE, DUA_CATEGORIES, getSmartMatchedDua } from '@/constants/duas';
+import { DuaCategory } from '@/types';
 
 export default function DuasScreen() {
   const router = useRouter();
-  const [activeCategory, setActiveCategory] = useState('hepsi');
+  const [activeCategory, setActiveCategory] = useState<'hepsi' | DuaCategory>('hepsi');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [situationText, setSituationText] = useState('');
+
+  const smartRecommendation = useMemo(
+    () => getSmartMatchedDua(situationText),
+    [situationText]
+  );
 
   const filtered = activeCategory === 'hepsi'
-    ? DUAS
-    : DUAS.filter(d => d.category === activeCategory);
+    ? DUA_ARCHIVE
+    : DUA_ARCHIVE.filter(d => d.category === activeCategory);
 
   return (
     <View style={styles.container}>
@@ -111,7 +45,32 @@ export default function DuasScreen() {
 
       <View style={styles.header}>
         <Text style={styles.title}>Dualar ve Zikirler</Text>
-        <Text style={styles.subtitle}>Sünnete uygun günlük dualar</Text>
+        <Text style={styles.subtitle}>İhtiyacına göre organize edilmiş dua kütüphanesi</Text>
+      </View>
+
+      <View style={styles.smartBox}>
+        <Text style={styles.smartTitle}>Durumunu yaz, dua önerelim</Text>
+        <TextInput
+          value={situationText}
+          onChangeText={setSituationText}
+          placeholder="Örn: Sınava gireceğim, çok kaygılıyım"
+          placeholderTextColor={Colors.textTertiary}
+          style={styles.smartInput}
+        />
+        {smartRecommendation ? (
+          <View style={styles.recommendationCard}>
+            <View style={styles.recommendationHeader}>
+              <Ionicons name="sparkles-outline" size={16} color={Colors.goldAccent} />
+              <Text style={styles.recommendationLabel}>Öne çıkan dua</Text>
+            </View>
+            <Text style={styles.recommendationTitle}>{smartRecommendation.title}</Text>
+            <Text style={styles.recommendationMeaning}>{smartRecommendation.deepMeaning}</Text>
+          </View>
+        ) : (
+          <Text style={styles.smartHint}>
+            Sınav, hastalık, geçim, kaygı gibi bir durum yazdığında en uygun dua öne çıkar.
+          </Text>
+        )}
       </View>
 
       {/* Kategori filtresi */}
@@ -122,7 +81,7 @@ export default function DuasScreen() {
           style={styles.categories}
           contentContainerStyle={styles.categoriesContent}
         >
-          {CATEGORIES.map(cat => (
+          {DUA_CATEGORIES.map(cat => (
             <TouchableOpacity
               key={cat.id}
               style={[
@@ -171,8 +130,11 @@ export default function DuasScreen() {
 
               {isExpanded && (
                 <View style={styles.duaContent}>
-                  <Text style={styles.arabic}>{item.arabic}</Text>
-                  <Text style={styles.turkish}>{item.turkish}</Text>
+                  <Text style={styles.arabic}>{item.arabicText}</Text>
+                  <Text style={styles.label}>Okunuş</Text>
+                  <Text style={styles.transcription}>{item.transcription}</Text>
+                  <Text style={styles.label}>Derin Anlam</Text>
+                  <Text style={styles.meaning}>{item.deepMeaning}</Text>
                   <View style={styles.sourceContainer}>
                     <Ionicons name="book-outline" size={12} color={Colors.goldAccent} />
                     <Text style={styles.source}>{item.source}</Text>
@@ -194,7 +156,7 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: Spacing.xl,
-    paddingBottom: Spacing.md,
+    paddingBottom: Spacing.sm,
   },
   title: {
     fontSize: FontSizes['2xl'],
@@ -205,6 +167,65 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.sm,
     color: Colors.textSecondary,
     marginTop: 4,
+  },
+  smartBox: {
+    marginHorizontal: Spacing.xl,
+    marginBottom: Spacing.md,
+    backgroundColor: Colors.warmWhite,
+    borderRadius: BorderRadius.card,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.softBeige,
+  },
+  smartTitle: {
+    fontSize: FontSizes.sm,
+    color: Colors.textPrimary,
+    fontFamily: 'DMSans-Bold',
+    marginBottom: Spacing.sm,
+  },
+  smartInput: {
+    borderWidth: 1,
+    borderColor: Colors.softBeige,
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
+    fontSize: FontSizes.sm,
+    color: Colors.textPrimary,
+    fontFamily: 'DMSans-Medium',
+  },
+  smartHint: {
+    marginTop: Spacing.sm,
+    color: Colors.textSecondary,
+    fontSize: FontSizes.xs,
+    lineHeight: 18,
+  },
+  recommendationCard: {
+    marginTop: Spacing.sm,
+    backgroundColor: Colors.cream,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+  },
+  recommendationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  recommendationLabel: {
+    fontSize: FontSizes.xs,
+    color: Colors.goldAccent,
+    fontFamily: 'DMSans-Bold',
+  },
+  recommendationTitle: {
+    marginTop: 6,
+    fontSize: FontSizes.base,
+    color: Colors.textPrimary,
+    fontFamily: 'DMSans-Bold',
+  },
+  recommendationMeaning: {
+    marginTop: 6,
+    fontSize: FontSizes.xs,
+    lineHeight: 18,
+    color: Colors.textSecondary,
   },
   categories: {
     maxHeight: 50,
@@ -285,10 +306,23 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     lineHeight: 40,
   },
-  turkish: {
+  label: {
+    fontSize: FontSizes.xs,
+    color: Colors.goldAccent,
+    fontFamily: 'DMSans-Bold',
+    marginBottom: 4,
+  },
+  transcription: {
     fontSize: FontSizes.sm,
     color: Colors.textSecondary,
-    lineHeight: 20,
+    lineHeight: 22,
+    marginBottom: Spacing.sm,
+    fontFamily: 'DMSans-Medium',
+  },
+  meaning: {
+    fontSize: FontSizes.sm,
+    color: Colors.textSecondary,
+    lineHeight: 21,
     marginBottom: Spacing.md,
   },
   sourceContainer: {

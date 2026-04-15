@@ -11,7 +11,7 @@ import {
   formatRemainingTime,
   PrayerTimesResponse,
 } from '@/lib/prayer-times';
-import { useUserStore } from '@/store';
+import { useUserStore } from '@/store/user-store';
 
 const PRAYER_ORDER = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const;
 

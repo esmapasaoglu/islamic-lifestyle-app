@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Animated,
   Dimensions,
+  Platform,
 } from 'react-native';
 import { Magnetometer } from 'expo-sensors';
 import * as Location from 'expo-location';
@@ -32,15 +33,27 @@ export default function QiblaScreen() {
       getLocationAndQibla();
     })();
 
-    const sub = Magnetometer.addListener(data => {
-      // Calculate angle from magnetometer data
-      let angle = Math.atan2(data.y, data.x) * (180 / Math.PI);
-      if (angle < 0) angle += 360;
-      setHeading(angle);
-    });
+    // Web'de expo-sensors manyetometre native modüle bağlı çalışmadığı için
+    // addListener çağrısı runtime hatası verebilir.
+    if (Platform.OS === 'web') {
+      setErrorStatus('Web sürümünde pusula sensörü desteklenmiyor. Mobil cihazda deneyin.');
+      return;
+    }
 
-    Magnetometer.setUpdateInterval(100);
-    return () => sub.remove();
+    let sub: { remove: () => void } | null = null;
+    try {
+      sub = Magnetometer.addListener((data) => {
+        // Calculate angle from magnetometer data
+        let angle = Math.atan2(data.y, data.x) * (180 / Math.PI);
+        if (angle < 0) angle += 360;
+        setHeading(angle);
+      });
+      Magnetometer.setUpdateInterval(100);
+    } catch {
+      setErrorStatus('Pusula sensörüne erişilemedi. Lütfen mobil cihazda tekrar deneyin.');
+    }
+
+    return () => sub?.remove();
   }, []);
 
   const getLocationAndQibla = async () => {

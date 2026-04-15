@@ -20,7 +20,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import { Spacing, FontSizes, BorderRadius, Shadows } from '@/constants/theme';
-import { useUserStore } from '@/store';
+import { useUserStore } from '@/store/user-store';
 import { Store } from '@/lib/storage';
 // Eski auth importları (yorum satırında):
 // import { useAuthStore } from '@/store';
